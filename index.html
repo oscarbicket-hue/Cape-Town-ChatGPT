@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oscar's Cape Town</title>
+  <meta name="description" content="Oscar's personal Cape Town guide: ten favorite spots with practical details, map coordinates, and local tips.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root {
+      --bg: #f6efe5;
+      --paper: rgba(255, 249, 241, 0.82);
+      --panel: rgba(255, 255, 255, 0.78);
+      --ink: #1e2b2f;
+      --muted: #53656b;
+      --line: rgba(30, 43, 47, 0.12);
+      --sea: #0b5d74;
+      --sea-deep: #083e4d;
+      --sun: #ef7f45;
+      --fynbos: #55734d;
+      --sand: #d8c19b;
+      --shadow: 0 24px 60px rgba(19, 41, 48, 0.16);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --max: 1220px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(239, 127, 69, 0.24), transparent 28%),
+        radial-gradient(circle at top right, rgba(11, 93, 116, 0.19), transparent 32%),
+        linear-gradient(180deg, #f9f4ec 0%, #f2eadf 45%, #f7f2ea 100%);
+      min-height: 100vh;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 240px;
+      height: 240px;
+      background: rgba(11, 93, 116, 0.22);
+      top: 10%;
+      left: -70px;
+    }
+
+    body::after {
+      width: 340px;
+      height: 340px;
+      background: rgba(239, 127, 69, 0.18);
+      right: -90px;
+      bottom: 8%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(calc(100% - 32px), var(--max));
+      margin: 20px auto 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      border-radius: 34px;
+      background:
+        linear-gradient(135deg, rgba(8, 62, 77, 0.95), rgba(11, 93, 116, 0.86) 46%, rgba(239, 127, 69, 0.78)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+      color: #f8f3ec;
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: auto -6% -18% 40%;
+      height: 62%;
+      background:
+        radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.28), transparent 42%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+      clip-path: polygon(0% 100%, 18% 66%, 28% 72%, 38% 48%, 52% 61%, 63% 33%, 76% 55%, 100% 18%, 100% 100%);
+      opacity: 0.45;
+      z-index: -1;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow,
+    .pill,
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow {
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hero-grid {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 28px;
+      align-items: end;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      font-weight: 700;
+      line-height: 0.95;
+    }
+
+    h1 {
+      font-size: clamp(3.2rem, 7vw, 6.3rem);
+      max-width: 10ch;
+    }
+
+    .hero-copy p {
+      max-width: 58ch;
+      margin: 18px 0 0;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: rgba(248, 243, 236, 0.88);
+    }
+
+    .hero-note {
+      padding: 22px;
+      border-radius: 24px;
+      background: rgba(255, 249, 241, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-note strong {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffe8d9;
+    }
+
+    .hero-note p {
+      margin: 0;
+      line-height: 1.65;
+      color: rgba(248, 243, 236, 0.88);
+    }
+
+    .stats {
+      margin: 22px 0 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: rgba(248, 243, 236, 0.78);
+      font-size: 0.94rem;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin: 34px 0 18px;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .map-panel,
+    .photo-panel {
+      padding: 22px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 251, 247, 0.78));
+      border: 1px solid rgba(30, 43, 47, 0.08);
+      box-shadow: 0 18px 40px rgba(34, 49, 55, 0.08);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head h3 {
+      font-size: clamp(1.8rem, 3vw, 2.25rem);
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    #guide-map {
+      height: 540px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 43, 47, 0.08);
+    }
+
+    .leaflet-container {
+      font-family: "Manrope", sans-serif;
+    }
+
+    .map-pin {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, var(--sun), #cb5f28);
+      border: 2px solid rgba(255, 248, 240, 0.98);
+      box-shadow: 0 10px 20px rgba(27, 31, 33, 0.24);
+    }
+
+    .map-pin span {
+      transform: rotate(45deg);
+      color: white;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .popup {
+      min-width: 220px;
+    }
+
+    .popup img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .popup strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    .popup p {
+      margin: 0 0 8px;
+      line-height: 1.55;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .popup a {
+      color: var(--sea);
+      font-weight: 800;
+    }
+
+    .card-photo {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #d9d0c6;
+      border: 1px solid rgba(30, 43, 47, 0.08);
+      box-shadow: inset 0 -70px 90px rgba(15, 24, 27, 0.28);
+      margin: 0 0 20px;
+    }
+
+    .card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-photo .photo-label {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      color: #fff8f0;
+    }
+
+    .card-photo .photo-label strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .card-photo .photo-label span {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .card.is-target {
+      box-shadow: 0 0 0 3px rgba(239, 127, 69, 0.46), 0 24px 60px rgba(34, 49, 55, 0.14);
+      animation: targetPulse 1.2s ease-in-out 2;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 251, 247, 0.78));
+      border: 1px solid rgba(30, 43, 47, 0.08);
+      box-shadow: 0 18px 40px rgba(34, 49, 55, 0.08);
+      backdrop-filter: blur(14px);
+      transform: translateY(16px);
+      opacity: 0;
+      animation: rise 0.7s ease forwards;
+      scroll-margin-top: 24px;
+    }
+
+    .card:nth-child(2n) { animation-delay: 0.08s; }
+    .card:nth-child(3n) { animation-delay: 0.16s; }
+    .card:nth-child(4n) { animation-delay: 0.24s; }
+
+    @keyframes rise {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes targetPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 127, 69, 0.52), 0 18px 40px rgba(34, 49, 55, 0.08);
+      }
+
+      50% {
+        box-shadow: 0 0 0 12px rgba(239, 127, 69, 0.14), 0 28px 72px rgba(34, 49, 55, 0.18);
+      }
+
+      100% {
+        box-shadow: 0 0 0 3px rgba(239, 127, 69, 0.46), 0 24px 60px rgba(34, 49, 55, 0.14);
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate3d(0, -8vh, 0) rotate(0deg);
+        opacity: 0;
+      }
+
+      12% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate3d(var(--drift), 110vh, 0) rotate(720deg);
+        opacity: 0.95;
+      }
+    }
+
+    @keyframes fireworkBurst {
+      0%, 100% {
+        transform: scale(0.15);
+        opacity: 0;
+      }
+
+      12% {
+        opacity: 1;
+      }
+
+      55% {
+        transform: scale(1);
+        opacity: 0.95;
+      }
+
+      100% {
+        transform: scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes ringBurst {
+      0%, 100% {
+        transform: scale(0.2);
+        opacity: 0;
+      }
+
+      22% {
+        opacity: 0.85;
+      }
+
+      70% {
+        transform: scale(1);
+        opacity: 0;
+      }
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -38px auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(11, 93, 116, 0.14), transparent 68%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      background: rgba(11, 93, 116, 0.08);
+      color: var(--sea-deep);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .place {
+      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+      margin-bottom: 8px;
+    }
+
+    .subhead {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .tip {
+      margin: 18px 0 20px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(239, 127, 69, 0.12), rgba(216, 193, 155, 0.2));
+      border: 1px solid rgba(239, 127, 69, 0.18);
+    }
+
+    .tip strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8f4b27;
+    }
+
+    .tip p {
+      margin: 0;
+      line-height: 1.68;
+      color: #4f4136;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .detail {
+      padding: 14px 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(30, 43, 47, 0.08);
+    }
+
+    .detail span {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .detail strong,
+    .detail a {
+      font-size: 0.97rem;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 15px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff8f0;
+      font-weight: 800;
+      font-size: 0.92rem;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .button.alt {
+      background: rgba(11, 93, 116, 0.08);
+      color: var(--sea-deep);
+      border: 1px solid rgba(11, 93, 116, 0.14);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding: 22px 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(30, 43, 47, 0.08);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .footer strong {
+      color: var(--ink);
+    }
+
+    .easter-trigger {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      width: 96px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.22));
+      transition: transform 0.18s ease;
+    }
+
+    .easter-trigger:hover {
+      transform: scale(1.04);
+    }
+
+    .easter-trigger img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 18px;
+    }
+
+    .easter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(16, 34, 39, 0.25), rgba(9, 14, 18, 0.76));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      overflow: hidden;
+    }
+
+    .easter-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .easter-card {
+      position: relative;
+      width: min(92vw, 760px);
+      padding: 42px 28px;
+      border-radius: 30px;
+      text-align: center;
+      color: #fff6ea;
+      background: linear-gradient(180deg, rgba(9, 36, 52, 0.94), rgba(165, 30, 30, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.35);
+      isolation: isolate;
+    }
+
+    .easter-card h3 {
+      font-size: clamp(2.8rem, 8vw, 5.8rem);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      line-height: 0.9;
+    }
+
+    .easter-card p {
+      margin: 0;
+      font-size: clamp(1.1rem, 3vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .easter-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font: inherit;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .confetti-layer,
+    .fireworks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -12%;
+      width: 12px;
+      height: 24px;
+      border-radius: 3px;
+      opacity: 0;
+      animation: confettiFall linear infinite;
+    }
+
+    .firework {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: fireworkBurst 1.7s ease-out infinite;
+    }
+
+    .firework::before,
+    .firework::after {
+      content: "";
+      position: absolute;
+      inset: -34px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0;
+      animation: ringBurst 1.7s ease-out infinite;
+    }
+
+    .firework::after {
+      inset: -20px;
+      animation-delay: 0.12s;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .explore-grid,
+      .guide-grid,
+      .details,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      #guide-map {
+        height: 420px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        width: min(calc(100% - 18px), var(--max));
+        margin: 10px auto 28px;
+      }
+
+      .hero,
+      .card,
+      .footer {
+        border-radius: 24px;
+      }
+
+      .hero,
+      .card {
+        padding: 20px;
+      }
+
+      h1 {
+        max-width: 8ch;
+      }
+
+      .easter-trigger {
+        width: 78px;
+        right: 12px;
+        bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">Cape Town for friends</div>
+        <div class="eyebrow">Researched on 11 March 2026</div>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1>Oscar's Cape Town</h1>
+          <p>
+            A personal short-list for visitors who want the Cape Town version that actually lands:
+            vineyard lunches, ocean drives, late-afternoon beaches, and a few places that are
+            worth organizing the day around.
+          </p>
+          <div class="stats">
+            <div class="stat">
+              <strong>10</strong>
+              <span>Hand-picked stops</span>
+            </div>
+            <div class="stat">
+              <strong>4</strong>
+              <span>Beach and coast picks</span>
+            </div>
+            <div class="stat">
+              <strong>3</strong>
+              <span>Constantia essentials</span>
+            </div>
+            <div class="stat">
+              <strong>1</strong>
+              <span>Legendary sunset drive</span>
+            </div>
+          </div>
+        </div>
+        <aside class="hero-note">
+          <strong>Use this like a local</strong>
+          <p>
+            The best rhythm is simple: do the garden, beach, or drive earlier in the day,
+            then land at one of the wine or food stops when the light starts getting good.
+            Chapman's Peak and Llandudno are the sunset closers.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Ten Places Worth Sharing</h2>
+      </div>
+      <p>
+        Each card includes Oscar's own tip plus the practical bits friends actually need:
+        address, opening hours, website, and coordinates for maps.
+      </p>
+    </div>
+
+    <section class="explore-grid">
+      <article class="map-panel">
+        <div class="panel-head">
+          <div>
+            <h3>Map It Out</h3>
+            <p>All ten spots pinned so friends can plan by coastline, Constantia, or south peninsula.</p>
+          </div>
+        </div>
+        <div id="guide-map" aria-label="Interactive map of Oscar's Cape Town recommendations"></div>
+      </article>
+
+    </section>
+
+    <section class="guide-grid">
+      <article class="card" id="dunes-beach-restaurant-bar">
+        <div class="tag-row">
+          <span class="pill">Hout Bay</span>
+          <span class="chip">Breakfast to dinner</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Dunes Beach Restaurant &amp; Bar</h3>
+            <p class="subhead">Beachfront restaurant on Hout Bay's sand, good at every meal and especially strong on slow Sunday afternoons.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Great for breakfast as well as lunch and dinner. Sunday afternoons on the terrace are legendary.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>1 Beach Crescent, Hout Bay, Cape Town, 7806</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Daily, 08:00-23:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.dunescapetown.com/" target="_blank" rel="noreferrer">dunescapetown.com</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.045558, 18.358372</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hout_Bay_beach.jpg" alt="Hout Bay beach near Dunes Beach Restaurant and Bar">
+          <div class="photo-label">
+            <strong>Hout Bay</strong>
+            <span>Beachfront views are the whole point here.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.dunescapetown.com/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.045558,18.358372" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="la-parada-constantia-nek">
+        <div class="tag-row">
+          <span class="pill">Constantia Nek</span>
+          <span class="chip">Tapas and view</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">La Parada, Constantia Nek</h3>
+            <p class="subhead">A lively mountain-pass stop for cocktails, tapas, and one of the easiest post-wine-tour views in the city.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Perfect end-of-day spot after doing the Constantia wine tours. Sober up with tapas and a great view.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>1 Hout Bay Main Road, Constantia Nek, Cape Town, 7806</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Mon-Thu 12:00-22:00; Fri-Sun 09:00-22:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.laparada.co.za/restaurants/la-parada-constantia-nek/" target="_blank" rel="noreferrer">laparada.co.za</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.012542, 18.405520</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Walking_up_Constantia_Nek.jpg" alt="Constantia Nek near La Parada">
+          <div class="photo-label">
+            <strong>Constantia Nek</strong>
+            <span>End-of-day tapas at the pass, after the wine route.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.laparada.co.za/restaurants/la-parada-constantia-nek/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.012542,18.405520" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="constantia-glen">
+        <div class="tag-row">
+          <span class="pill">Constantia</span>
+          <span class="chip">Wine estate</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Constantia Glen</h3>
+            <p class="subhead">Small-production wine estate with a dramatic slope-side tasting deck and one of the most polished wine stops in the valley.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>The charcuterie board is excellent. This is where I proposed to Danielle. Book well in advance.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Constantia Main Road (M41), Constantia, Cape Town, 7806</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Daily, 10:00-18:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://constantiaglen.com/" target="_blank" rel="noreferrer">constantiaglen.com</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.005953, 18.422091</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://constantiaglen.com/wp-content/uploads/2025/02/New-Home-Banner-1.webp" alt="Constantia Glen vineyard terrace">
+          <div class="photo-label">
+            <strong>Constantia Glen</strong>
+            <span>Terrace views over the valley.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://constantiaglen.com/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.005953,18.422091" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="groot-constantia">
+        <div class="tag-row">
+          <span class="pill">Constantia</span>
+          <span class="chip">Historic estate</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Groot Constantia</h3>
+            <p class="subhead">South Africa's oldest wine estate, combining cellar history, museum depth, and a genuinely worthwhile tasting stop.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Do the cellar tour, it's really worth it.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Groot Constantia Road, Constantia, Cape Town, 7806</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Daily, 09:00-18:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://grootconstantia.co.za/" target="_blank" rel="noreferrer">grootconstantia.co.za</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.031190, 18.418817</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://grootconstantia.co.za/wp-content/uploads/2020/10/AN0060-GC-Website-FA_banner-1-legacy-80-1024x388.jpg" alt="Groot Constantia estate">
+          <div class="photo-label">
+            <strong>Groot Constantia</strong>
+            <span>Historic estate, cellar tour, and classic Constantia setting.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://grootconstantia.co.za/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.031190,18.418817" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="kirstenbosch-botanical-garden">
+        <div class="tag-row">
+          <span class="pill">Newlands</span>
+          <span class="chip">Garden and trailhead</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Kirstenbosch Botanical Garden</h3>
+            <p class="subhead">A world-class botanical garden against the eastern slopes of Table Mountain, with lawns, canopy walk, and direct mountain access.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>You can start a hike up Table Mountain directly from the gardens. Don't miss the Sunday Sunset Concerts.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Rhodes Drive, Newlands, Cape Town, 7735</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Sep-Mar 08:00-19:00; Apr-Aug 08:00-18:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.sanbi.org/gardens/kirstenbosch/" target="_blank" rel="noreferrer">sanbi.org</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-33.987501, 18.430533</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://www.sanbi.org/wp-content/uploads/2018/06/KIrstenbosch-webpage-banner-pic-garden.jpg" alt="Kirstenbosch Botanical Garden">
+          <div class="photo-label">
+            <strong>Kirstenbosch</strong>
+            <span>Gardens below Table Mountain's eastern slopes.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.sanbi.org/gardens/kirstenbosch/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-33.987501,18.430533" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="cape-to-cuba">
+        <div class="tag-row">
+          <span class="pill">Kalk Bay</span>
+          <span class="chip">Cuban-themed classic</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Cape to Cuba</h3>
+            <p class="subhead">Maximalist Kalk Bay institution with harbor energy, mojitos, seafood, and enough atmosphere to justify making the coast an overnight.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>We stayed the night nearby and it made the whole trip. Staying in Kalk Bay or Simon's Town for a night is really fun.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>165 Main Road, Kalk Bay, Cape Town, 7990</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Daily, 12:00-23:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.capetocuba.com/" target="_blank" rel="noreferrer">capetocuba.com</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.126908, 18.450329</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://i0.wp.com/www.capetocuba.com/wp-content/uploads/2024/11/Screenshot-2024-11-26-at-23.09.19-jpg.webp?fit=1020%2C528&amp;ssl=1" alt="Cape to Cuba restaurant in Kalk Bay">
+          <div class="photo-label">
+            <strong>Kalk Bay</strong>
+            <span>Color, harbor energy, and the right excuse to stay over.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.capetocuba.com/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.126908,18.450329" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="boulders-beach">
+        <div class="tag-row">
+          <span class="pill">Simon's Town</span>
+          <span class="chip">Penguin beach</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Boulders Beach</h3>
+            <p class="subhead">The famous penguin colony that still manages to feel magical in person, especially before the middle of the day arrives.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Sounds touristy, absolutely delivers. Go before 10am.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Kleintuin Road, Simon's Town, Cape Town, 7995</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Dec-Jan 07:00-19:30; Feb-Apr 08:00-18:30; May-Sep 08:00-17:00; Oct-Nov 08:00-18:30</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.sanparks.org/parks/table-mountain/attractions/boulders-penguin-colony" target="_blank" rel="noreferrer">sanparks.org</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.197879, 18.451741</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boulders_Beach_(135941570).jpg" alt="Boulders Beach penguins">
+          <div class="photo-label">
+            <strong>Simon's Town</strong>
+            <span>Penguins and granite boulders, best before the crowds build.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.sanparks.org/parks/table-mountain/attractions/boulders-penguin-colony" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.197879,18.451741" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="furnys-fine-wines-taste-room">
+        <div class="tag-row">
+          <span class="pill">Noordhoek</span>
+          <span class="chip">Wine shop and tasting room</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Furny's Fine Wines &amp; Taste Room</h3>
+            <p class="subhead">An easygoing tasting-room stop inside Noordhoek Farm Village, useful both as a wine destination and as a launch point for the beach.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Go for a long walk on Noordhoek Beach afterwards.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Noordhoek Farm Village, Village Lane, Noordhoek, Cape Town, 7985</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Tue-Sun 10:00-18:00</strong></div>
+          <div class="detail"><span>Website</span><a href="https://furnyswines.co.za/" target="_blank" rel="noreferrer">furnyswines.co.za</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.097324, 18.377939</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Noordhoek_(53156903227).jpg" alt="Noordhoek landscape near Furny's Fine Wines and Taste Room">
+          <div class="photo-label">
+            <strong>Noordhoek</strong>
+            <span>Wine stop first, long beach walk after.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://furnyswines.co.za/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.097324,18.377939" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="chapmans-peak-drive">
+        <div class="tag-row">
+          <span class="pill">Atlantic coast</span>
+          <span class="chip">Sunset route</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Chapman's Peak Drive</h3>
+            <p class="subhead">One of the great coastal drives anywhere: sheer cliffs, tight curves, dramatic viewpoints, and a sunset run that feels almost unfair.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Drive it at sunset heading south. Check road status first.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>M6 between Hout Bay and Noordhoek, Cape Town</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Open daily, weather and maintenance dependent; check official road status before setting off</strong></div>
+          <div class="detail"><span>Website</span><a href="https://chapmanspeakdrive.co.za/" target="_blank" rel="noreferrer">chapmanspeakdrive.co.za</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.061100, 18.360800</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d2/Chapman%27s_Peak_Drive_%2842981195702%29.jpg" alt="Chapman's Peak Drive">
+          <div class="photo-label">
+            <strong>Chapman's Peak</strong>
+            <span>One of the best coastal drives anywhere.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://chapmanspeakdrive.co.za/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.061100,18.360800" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+
+      <article class="card" id="llandudno-beach">
+        <div class="tag-row">
+          <span class="pill">Llandudno</span>
+          <span class="chip">Sunset beach</span>
+        </div>
+        <div class="card-top">
+          <div>
+            <h3 class="place">Llandudno Beach</h3>
+            <p class="subhead">A clean, unusually beautiful cove with granite boulders and less noise than the headline beaches closer to town.</p>
+          </div>
+        </div>
+        <div class="tip">
+          <strong>Oscar's Tip</strong>
+          <p>Safe, not too crowded, genuinely beautiful. Go late afternoon and stay for the sunset.</p>
+        </div>
+        <div class="details">
+          <div class="detail"><span>Address</span><strong>Llandudno Road, Llandudno, Cape Town, 7806</strong></div>
+          <div class="detail"><span>Opening Hours</span><strong>Public beach access all day; sunset is the moment</strong></div>
+          <div class="detail"><span>Website</span><a href="https://www.capetown.travel/listing/llandudno-beach/" target="_blank" rel="noreferrer">capetown.travel</a></div>
+          <div class="detail"><span>Coordinates</span><strong>-34.007515, 18.340263</strong></div>
+        </div>
+        <div class="card-photo">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Llandudno,_Cape_Town_(16991711873).jpg" alt="Llandudno Beach at sunset">
+          <div class="photo-label">
+            <strong>Llandudno</strong>
+            <span>Late light, clean water, and a calmer beach crowd.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" href="https://www.capetown.travel/listing/llandudno-beach/" target="_blank" rel="noreferrer">Visit website</a>
+          <a class="button alt" href="https://maps.google.com/?q=-34.007515,18.340263" target="_blank" rel="noreferrer">Open map</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="footer">
+      <strong>Research note.</strong> This page was compiled on 11 March 2026 using official venue or operator sites where available, with map coordinates cross-checked against current public geodata. Restaurant hours can shift for season, events, or load-shedding, so it is worth verifying before you go.
+    </section>
+  </main>
+  <button class="easter-trigger" type="button" id="easter-trigger" aria-label="Secret celebration">
+    <img src="https://media4.giphy.com/media/26FAMbSfNaxcAdj9DQ/giphy.gif" alt="Donald Trump dancing">
+  </button>
+  <div class="easter-overlay" id="easter-overlay" aria-hidden="true">
+    <div class="easter-card" role="dialog" aria-modal="true" aria-labelledby="easter-title">
+      <button class="easter-close" type="button" id="easter-close" aria-label="Close celebration">&times;</button>
+      <div class="confetti-layer" id="confetti-layer"></div>
+      <div class="fireworks-layer" id="fireworks-layer"></div>
+      <h3 id="easter-title">4 More Years</h3>
+      <p>Make Cape Town Great Again</p>
+    </div>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const places = [
+      {
+        name: "Dunes Beach Restaurant & Bar",
+        id: "dunes-beach-restaurant-bar",
+        area: "Hout Bay",
+        lat: -34.045558,
+        lng: 18.358372,
+        url: "https://www.dunescapetown.com/",
+        tip: "Breakfast works, but Sunday afternoons on the terrace are the move.",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Hout_Bay_beach.jpg"
+      },
+      {
+        name: "La Parada, Constantia Nek",
+        id: "la-parada-constantia-nek",
+        area: "Constantia Nek",
+        lat: -34.012542,
+        lng: 18.40552,
+        url: "https://www.laparada.co.za/restaurants/la-parada-constantia-nek/",
+        tip: "Ideal last stop after the wine route.",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Walking_up_Constantia_Nek.jpg"
+      },
+      {
+        name: "Constantia Glen",
+        id: "constantia-glen",
+        area: "Constantia",
+        lat: -34.005953,
+        lng: 18.422091,
+        url: "https://constantiaglen.com/",
+        tip: "Book ahead for the charcuterie board and terrace.",
+        image: "https://constantiaglen.com/wp-content/uploads/2025/02/New-Home-Banner-1.webp"
+      },
+      {
+        name: "Groot Constantia",
+        id: "groot-constantia",
+        area: "Constantia",
+        lat: -34.03119,
+        lng: 18.418817,
+        url: "https://grootconstantia.co.za/",
+        tip: "The cellar tour is worth building the visit around.",
+        image: "https://grootconstantia.co.za/wp-content/uploads/2020/10/AN0060-GC-Website-FA_banner-1-legacy-80-1024x388.jpg"
+      },
+      {
+        name: "Kirstenbosch Botanical Garden",
+        id: "kirstenbosch-botanical-garden",
+        area: "Newlands",
+        lat: -33.987501,
+        lng: 18.430533,
+        url: "https://www.sanbi.org/gardens/kirstenbosch/",
+        tip: "You can hike Table Mountain straight from the gardens.",
+        image: "https://www.sanbi.org/wp-content/uploads/2018/06/KIrstenbosch-webpage-banner-pic-garden.jpg"
+      },
+      {
+        name: "Cape to Cuba",
+        id: "cape-to-cuba",
+        area: "Kalk Bay",
+        lat: -34.126908,
+        lng: 18.450329,
+        url: "https://www.capetocuba.com/",
+        tip: "This is the place that makes staying overnight in Kalk Bay feel smart.",
+        image: "https://i0.wp.com/www.capetocuba.com/wp-content/uploads/2024/11/Screenshot-2024-11-26-at-23.09.19-jpg.webp?fit=1020%2C528&ssl=1"
+      },
+      {
+        name: "Boulders Beach",
+        id: "boulders-beach",
+        area: "Simon's Town",
+        lat: -34.197879,
+        lng: 18.451741,
+        url: "https://www.sanparks.org/parks/table-mountain/attractions/boulders-penguin-colony",
+        tip: "Go before 10am for the best version of it.",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Boulders_Beach_(135941570).jpg"
+      },
+      {
+        name: "Furny's Fine Wines & Taste Room",
+        id: "furnys-fine-wines-taste-room",
+        area: "Noordhoek",
+        lat: -34.097324,
+        lng: 18.377939,
+        url: "https://furnyswines.co.za/",
+        tip: "Pair it with a long walk on Noordhoek Beach.",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Noordhoek_(53156903227).jpg"
+      },
+      {
+        name: "Chapman's Peak Drive",
+        id: "chapmans-peak-drive",
+        area: "Atlantic coast",
+        lat: -34.0611,
+        lng: 18.3608,
+        url: "https://chapmanspeakdrive.co.za/",
+        tip: "Drive it southbound at sunset, after checking road status.",
+        image: "https://upload.wikimedia.org/wikipedia/commons/d/d2/Chapman%27s_Peak_Drive_%2842981195702%29.jpg"
+      },
+      {
+        name: "Llandudno Beach",
+        id: "llandudno-beach",
+        area: "Llandudno",
+        lat: -34.007515,
+        lng: 18.340263,
+        url: "https://www.capetown.travel/listing/llandudno-beach/",
+        tip: "Go late and stay through sunset.",
+        image: "https://commons.wikimedia.org/wiki/Special:FilePath/Llandudno,_Cape_Town_(16991711873).jpg"
+      }
+    ];
+
+    const map = L.map("guide-map", {
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const bounds = [];
+
+    places.forEach((place, index) => {
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="map-pin"><span>${index + 1}</span></div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
+        popupAnchor: [0, -30]
+      });
+
+      const marker = L.marker([place.lat, place.lng], { icon }).addTo(map);
+      marker.bindTooltip(`
+        <div class="popup">
+          <strong>${place.name}</strong>
+          <p>${place.area}</p>
+          <p>${place.tip}</p>
+        </div>
+      `, {
+        direction: "top",
+        offset: [0, -30]
+      });
+
+      marker.on("click", () => {
+        const card = document.getElementById(place.id);
+        if (!card) {
+          return;
+        }
+
+        document.querySelectorAll(".card.is-target").forEach((node) => {
+          node.classList.remove("is-target");
+        });
+
+        map.flyTo([place.lat, place.lng], Math.max(map.getZoom(), 11), {
+          animate: true,
+          duration: 0.6
+        });
+        card.classList.add("is-target");
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.history.replaceState(null, "", `#${place.id}`);
+
+        window.setTimeout(() => {
+          card.classList.remove("is-target");
+        }, 2600);
+      });
+      bounds.push([place.lat, place.lng]);
+    });
+
+    map.fitBounds(bounds, { padding: [42, 42] });
+
+    const easterTrigger = document.getElementById("easter-trigger");
+    const easterOverlay = document.getElementById("easter-overlay");
+    const easterClose = document.getElementById("easter-close");
+    const confettiLayer = document.getElementById("confetti-layer");
+    const fireworksLayer = document.getElementById("fireworks-layer");
+    let easterInitialized = false;
+
+    function buildCelebration() {
+      if (easterInitialized) {
+        return;
+      }
+
+      const confettiColors = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2", "#ffffff", "#ff7b00"];
+      for (let i = 0; i < 44; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = confettiColors[i % confettiColors.length];
+        piece.style.animationDuration = `${4 + Math.random() * 3}s`;
+        piece.style.animationDelay = `${Math.random() * 1.6}s`;
+        piece.style.setProperty("--drift", `${-90 + Math.random() * 180}px`);
+        confettiLayer.appendChild(piece);
+      }
+
+      const fireworkColors = ["#ffd166", "#ff5a5f", "#7ae582", "#5bc0eb", "#f15bb5"];
+      const positions = [
+        [18, 24], [79, 22], [26, 68], [72, 66], [50, 34], [52, 74]
+      ];
+
+      positions.forEach((position, index) => {
+        const burst = document.createElement("span");
+        burst.className = "firework";
+        burst.style.left = `${position[0]}%`;
+        burst.style.top = `${position[1]}%`;
+        burst.style.color = fireworkColors[index % fireworkColors.length];
+        burst.style.animationDelay = `${index * 0.22}s`;
+        fireworksLayer.appendChild(burst);
+      });
+
+      easterInitialized = true;
+    }
+
+    function openEasterEgg() {
+      buildCelebration();
+      easterOverlay.classList.add("is-open");
+      easterOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closeEasterEgg() {
+      easterOverlay.classList.remove("is-open");
+      easterOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    easterTrigger.addEventListener("click", openEasterEgg);
+    easterClose.addEventListener("click", closeEasterEgg);
+    easterOverlay.addEventListener("click", (event) => {
+      if (event.target === easterOverlay) {
+        closeEasterEgg();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeEasterEgg();
+      }
+    });
+  </script>
+</body>
+</html>
